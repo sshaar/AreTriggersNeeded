@@ -3,8 +3,53 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Are Triggers Needed? · TACL 2025</title>
+<title>Are Triggers Needed for Document-Level Event Extraction? · TACL 2025</title>
 <meta name="description" content="Are Triggers Needed for Document-Level Event Extraction? TACL 2025. We tested six models on three datasets, with triggers from people, an LLM, keywords and at random, and with none at all.">
+<link rel="canonical" href="https://sshaar.github.io/AreTriggersNeeded/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sshaar.github.io/AreTriggersNeeded/">
+<meta property="og:image" content="https://sshaar.github.io/publications/triggers.png">
+<meta property="og:image:alt" content="Figure from the Are Triggers Needed? paper">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ScholarlyArticle",
+  "headline": "Are Triggers Needed for Document-Level Event Extraction?",
+  "description": "Are Triggers Needed for Document-Level Event Extraction? TACL 2025. We tested six models on three datasets, with triggers from people, an LLM, keywords and at random, and with none at all.",
+  "url": "https://sshaar.github.io/AreTriggersNeeded/",
+  "sameAs": "https://aclanthology.org/2025.tacl-1.71/",
+  "image": "https://sshaar.github.io/publications/triggers.png",
+  "datePublished": "2025",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Shaden Shaar",
+      "url": "https://sshaar.github.io/"
+    },
+    {
+      "@type": "Person",
+      "name": "Wayne Chen"
+    },
+    {
+      "@type": "Person",
+      "name": "Maitreyi Chatterjee"
+    },
+    {
+      "@type": "Person",
+      "name": "Barry Wang"
+    },
+    {
+      "@type": "Person",
+      "name": "Wenting Zhao"
+    },
+    {
+      "@type": "Person",
+      "name": "Claire Cardie"
+    }
+  ]
+}
+</script>
 <meta property="og:title" content="Are Triggers Needed for Document-Level Event Extraction?">
 <meta property="og:description" content="Usually not. Six models, three datasets, five kinds of triggers. TACL 2025.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ce1873'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='8' cy='11' r='2.5'/%3E%3Ccircle cx='24' cy='11' r='2.5'/%3E%3Ccircle cx='8' cy='21' r='2.5'/%3E%3Ccircle cx='16' cy='21' r='2.5'/%3E%3Ccircle cx='24' cy='21' r='2.5'/%3E%3C/g%3E%3Ccircle cx='16' cy='11' r='3.5' fill='%23ffc42e'/%3E%3C/svg%3E">
@@ -193,7 +238,7 @@ video{width:100%;display:block;border-radius:18px;margin-top:1.8rem;background:v
     <h1>Are <mark>Triggers</mark> Needed?</h1>
     <p class="q">To find the events in a document, does a model first need the words that signal them? <b>Usually not.</b></p>
     <p class="lede">A trigger is the word or phrase that tells you an event happened, like “fired” or “kidnapped”. Labeling them by hand is slow and expensive. This is the first study of whether they help when the input is a whole document.</p>
-    <p class="authors"><span>Shaden Shaar*</span>, <span>Wayne Chen*</span>, <span>Maitreyi Chatterjee</span>, <span>Barry Wang</span>, <span>Wenting Zhao</span>, <span>Claire Cardie</span></p>
+    <p class="authors"><span><a href="https://sshaar.github.io/" style="color:inherit">Shaden Shaar</a>*</span>, <span>Wayne Chen*</span>, <span>Maitreyi Chatterjee</span>, <span>Barry Wang</span>, <span>Wenting Zhao</span>, <span>Claire Cardie</span></p>
     <p class="aff">Cornell University. *Equal contribution.</p>
     <div class="links">
       <a href="https://aclanthology.org/2025.tacl-1.71/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8"/></svg>Paper</a>
