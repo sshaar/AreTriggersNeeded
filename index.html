@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Are Triggers Needed? · TACL 2025</title>
+<meta name="description" content="Are Triggers Needed for Document-Level Event Extraction? TACL 2025. We tested six models on three datasets, with triggers from people, an LLM, keywords and at random, and with none at all.">
+<meta property="og:title" content="Are Triggers Needed for Document-Level Event Extraction?">
+<meta property="og:description" content="Usually not. Six models, three datasets, five kinds of triggers. TACL 2025.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ce1873'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='8' cy='11' r='2.5'/%3E%3Ccircle cx='24' cy='11' r='2.5'/%3E%3Ccircle cx='8' cy='21' r='2.5'/%3E%3Ccircle cx='16' cy='21' r='2.5'/%3E%3Ccircle cx='24' cy='21' r='2.5'/%3E%3C/g%3E%3Ccircle cx='16' cy='11' r='3.5' fill='%23ffc42e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --ink:#22102b; --sec:#5a4a63; --line:#e9dfec; --tint:#fbf6fc;
+  --pink:#ce1873; --pink-d:#a50f5a; --pink-l:#fde7f1;
+  --violet:#5b3fe0; --violet-l:#ece8ff;
+  --blue:#0b7fa0; --blue-l:#dcf4fa;
+  --orange:#c2570a; --orange-l:#ffeedd;
+  --yellow:#ffc42e; --yellow-l:#fff4d4;
+  /* trigger sources, in fixed order */
+  --s-none:#85798c; --s-human:#ce1873; --s-llm:#5b3fe0; --s-keyword:#0c9cb8; --s-random:#e07b00;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:48px}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1020px;margin:0 auto;padding:0 1.5rem}
+a{color:var(--pink-d);text-underline-offset:3px}
+p{margin:.7rem 0}
+:focus-visible{outline:3px solid var(--violet);outline-offset:3px;border-radius:6px}
+[hidden]{display:none!important}
+h1,h2,h3{line-height:1.15;letter-spacing:-.025em;margin:0;text-wrap:balance}
+h2{font-size:clamp(1.75rem,4vw,2.4rem);font-weight:800}
+h3{font-size:1.15rem;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--sec);max-width:66ch;font-size:1.06rem;margin:.8rem 0 0}
+section{padding:4.5rem 0}
+
+nav{position:sticky;top:0;z-index:5;background:var(--pink-d)}
+nav .wrap{display:flex;gap:1.4rem;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:#ffdcec;text-decoration:none;font-size:.9rem;padding:.85rem 0}
+nav a:hover{color:#fff;text-decoration:underline}
+nav a.home{color:#fff;font-weight:700}
+nav a.me{margin-left:auto}
+nav a:focus-visible{outline-color:var(--yellow);outline-offset:-4px}
+
+.hero{background:var(--pink);color:#fff;padding:4rem 0 0}
+.venue{display:inline-block;background:var(--yellow);color:var(--ink);font-weight:700;font-size:.9rem;padding:.2rem .7rem;border-radius:6px}
+h1{font-size:clamp(2.7rem,8.2vw,5.4rem);font-weight:800;letter-spacing:-.045em;line-height:1.02;margin:1.6rem 0 1.9rem}
+h1 mark{background:#fff;color:var(--pink);padding:0 .14em .04em;border-radius:.1em}
+.q{font-size:clamp(1.2rem,2.6vw,1.6rem);font-weight:600;line-height:1.35;max-width:38ch;margin:0;letter-spacing:-.015em;text-wrap:balance}
+.q b{color:var(--yellow);font-weight:800}
+.lede{color:#ffe6f1;max-width:62ch;font-size:1.06rem;margin:1rem 0 0}
+.authors{font-weight:600;margin:1.6rem 0 0}
+.authors span{white-space:nowrap}
+.aff{color:#ffd3e6;font-size:.92rem;margin:.15rem 0 0}
+.links{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.6rem 0 0}
+.links a{display:inline-flex;align-items:center;gap:.5rem;min-height:46px;padding:.5rem 1.15rem;border-radius:999px;background:var(--pink-d);color:#fff;text-decoration:none;font-weight:600}
+.links a:first-child{background:#fff;color:var(--pink-d)}
+.links a:hover{background:var(--ink);color:#fff}
+.links a:focus-visible{outline-color:var(--yellow)}
+.links svg{width:18px;height:18px}
+
+.strip{background:var(--ink);margin-top:3.2rem;overflow:hidden;padding:1.3rem 0}
+.strip .run{display:flex;gap:1rem;width:max-content;animation:slide 70s linear infinite}
+.strip svg{display:block;height:112px;width:auto;border-radius:8px;flex:none}
+@keyframes slide{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.strip .run{animation:none}html{scroll-behavior:auto}}
+
+.stats{background:var(--yellow)}
+.stats .wrap{display:grid;grid-template-columns:repeat(5,1fr);padding-block:1.6rem;gap:1.2rem}
+.stats b{display:block;font-size:2rem;font-weight:800;line-height:1.1;letter-spacing:-.03em}
+.stats span{font-size:.92rem}
+
+/* reader */
+.reader{display:grid;grid-template-columns:1.45fr 1fr;margin-top:1.8rem;border-radius:18px;overflow:hidden;border:2px solid var(--ink)}
+.bar{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.8rem 2rem;padding:1rem 1.3rem;background:var(--ink);color:#fff}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+legend{float:left;font-size:.92rem;color:#dccbe4;margin-right:.5rem;padding:0}
+label{cursor:pointer}
+label input{position:absolute;opacity:0;pointer-events:none}
+label span{display:block;padding:.35rem .85rem;border-radius:999px;font-weight:600;font-size:.92rem;background:#44304f;color:#fff}
+label:hover span{background:#5d4569}
+label input:checked+span{background:var(--c,var(--yellow));color:var(--t,var(--ink))}
+label input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+.doc{padding:1.5rem 1.5rem 1.7rem;font-size:1.02rem;line-height:2}
+.doc p{margin:0 0 .8rem}.doc p:last-child{margin:0}
+.doc i{font-style:normal;color:#8c7f93}
+.arg{font-weight:600;border-radius:4px;padding:.1em .2em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.r-perp{background:var(--orange-l);color:#9c4303}.r-target{background:var(--blue-l);color:#07627c}
+.r-victim{background:var(--violet-l);color:#4529c4}.r-weapon{background:var(--yellow-l);color:#775300}
+.trig{background:var(--c);color:#fff;font-weight:700;border-radius:4px;padding:.1em .25em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.trig.trig .arg{background:none;color:inherit;padding:0}
+.form{padding:1.5rem;background:var(--tint);border-left:2px solid var(--ink)}
+.form dl{margin:1rem 0 0}
+.form dt{font-size:.92rem;color:var(--sec);margin:.9rem 0 .3rem}
+.form dd{margin:0 0 .35rem;font-size:.95rem;line-height:1.5}
+.form .nil{color:var(--sec)}
+.note{font-size:.92rem;color:var(--sec);margin:.9rem 0 0;max-width:75ch}
+
+/* datasets */
+.answers{background:var(--violet-l)}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem 1.3rem;margin:1.5rem 0 0;padding:0;list-style:none;font-size:.95rem}
+.legend li{display:flex;align-items:center;gap:.45rem}
+.legend li::before{content:"";width:13px;height:13px;border-radius:4px;background:var(--c)}
+.sets{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-top:1.2rem}
+.set{background:#fff;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.set header{padding:1.3rem 1.4rem;color:#fff;background:var(--violet)}
+.set.yes header{background:var(--pink)}
+.set header p{margin:0;font-weight:600}
+.set header h3{font-size:1.65rem;font-weight:800;letter-spacing:-.03em;margin-top:.15rem}
+.set .body{padding:1.3rem 1.4rem 1.5rem}
+.set svg{width:100%;height:auto;display:block}
+.set .why{font-size:.95rem;color:var(--sec);margin:.9rem 0 1.2rem;min-height:4.8em}
+.row{display:grid;grid-template-columns:4.7rem 1fr 2.6rem;align-items:center;gap:.5rem;font-size:.92rem;padding:.22rem 0}
+.row .b{height:16px;border-radius:0 4px 4px 0;background:var(--c)}
+.row .n{text-align:right;font-variant-numeric:tabular-nums}
+.row.best{font-weight:700}
+
+/* two ways */
+.ways{display:grid;gap:1rem;margin-top:1.8rem}
+.way{border-radius:18px;padding:1.4rem;display:grid;grid-template-columns:11rem 1fr;gap:1.4rem;align-items:center;background:var(--orange-l)}
+.way.one{background:var(--blue-l)}
+.way p{margin:.3rem 0 0;font-size:.95rem;color:var(--sec)}
+.flow{display:flex;align-items:stretch;gap:2.2rem;list-style:none;margin:0;padding:0}
+.flow li{flex:1;display:flex;flex-direction:column;justify-content:center;position:relative;background:#fff;border-radius:12px;padding:.8rem 1rem;font-size:.95rem;line-height:1.45}
+.flow li b{display:block}
+.flow li.do{background:var(--c);color:#fff}
+.flow li+li::before{content:"";position:absolute;right:calc(100% + .45rem);top:50%;width:1.3rem;height:12px;transform:translateY(-50%);background:var(--c);clip-path:polygon(0 38%,60% 38%,60% 0,100% 50%,60% 100%,60% 62%,0 62%)}
+
+/* lessons */
+.lessons{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-top:1.8rem}
+.lesson{border-radius:18px;padding:1.5rem;color:#fff;background:var(--violet)}
+.lesson:nth-child(2){background:var(--yellow);color:var(--ink)}
+.lesson:nth-child(3){background:#0b7088}
+.lesson h3{font-size:1.4rem;font-weight:800;letter-spacing:-.025em;line-height:1.2}
+.lesson p{font-size:.98rem}
+
+/* results */
+.results{background:var(--tint)}
+.tabs{margin-top:1.6rem;gap:.5rem}
+.tabs span{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);padding:.5rem 1.2rem}
+.tabs label:hover span{background:var(--pink-l)}
+.tabs label input:checked+span{background:var(--pink);color:#fff;box-shadow:none}
+.tabs label input:focus-visible+span{outline-color:var(--violet)}
+.scroll{overflow-x:auto;margin-top:1rem;border-radius:14px}
+table{border-collapse:separate;border-spacing:4px;width:100%;table-layout:fixed;min-width:640px;background:#fff;padding:.7rem;border-radius:14px;font-variant-numeric:tabular-nums}
+caption{text-align:left;caption-side:bottom;font-size:.92rem;color:var(--sec);padding:.8rem 0 0}
+th{font-weight:600;font-size:.95rem;text-align:left;padding:.5rem .6rem}
+thead th:first-child{width:31%}
+thead th+th{text-align:center}
+tbody th small{font-weight:400;color:var(--sec);font-size:.88rem;margin-left:.35rem}
+td{text-align:center;border-radius:8px;padding:.5rem;font-weight:600}
+td.nil{color:var(--sec);font-weight:400}
+td.top{outline:3px solid var(--yellow);outline-offset:-3px;font-weight:800}
+
+video{width:100%;display:block;border-radius:18px;margin-top:1.8rem;background:var(--ink);aspect-ratio:1218/756}
+.data{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-top:1.8rem}
+.data div{border-radius:14px;padding:1.3rem;background:var(--pink-l)}
+.data div:nth-child(2){background:var(--violet-l)}.data div:nth-child(3){background:var(--blue-l)}
+.data p{font-size:.95rem;margin:.4rem 0 0}
+.btn{display:inline-flex;align-items:center;min-height:46px;margin-top:1.4rem;padding:.5rem 1.25rem;border:0;border-radius:999px;background:var(--pink);color:#fff;font:600 1rem Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--ink)}
+.cite{background:var(--ink);color:#fff}
+.cite pre{margin:1.4rem 0 0;overflow-x:auto;font:400 .88rem/1.7 ui-monospace,Menlo,monospace;color:#f3e7f8;background:#33203e;border-radius:14px;padding:1.2rem 1.3rem}
+.cite .btn{background:var(--yellow);color:var(--ink)}.cite .btn:hover{background:#fff}
+footer{background:var(--ink);color:#dccbe4;padding:0 0 3rem;font-size:.95rem}
+footer a{color:#fff}
+
+@media (max-width:860px){
+  section{padding:3.2rem 0}
+  .reader,.sets,.lessons,.data{grid-template-columns:1fr}
+  .form{border-left:0;border-top:2px solid var(--ink)}
+  .set .why{min-height:0}
+  .way{grid-template-columns:1fr}
+  .stats .wrap{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:600px){
+  .flow{flex-direction:column;gap:1.7rem}
+  .flow li+li::before{right:auto;left:1.2rem;top:-1.25rem;width:1.1rem;transform:rotate(90deg)}
+  .hero{padding-top:2.6rem}
+  h1{line-height:1.2;margin:1.2rem 0 1.4rem}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Sections"><div class="wrap">
+  <a class="home" href="#top">Are Triggers Needed?</a>
+  <a href="#example">Example</a><a href="#answer">Answer</a><a href="#models">Models</a><a href="#lessons">Lessons</a><a href="#results">Results</a><a href="#talk">Talk</a><a href="#data">Data</a><a href="#cite">Cite</a>
+  <a class="me" href="https://sshaar.github.io/">Shaden Shaar</a>
+</div></nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <span class="venue">TACL 2025</span>
+    <h1>Are <mark>Triggers</mark> Needed?</h1>
+    <p class="q">To find the events in a document, does a model first need the words that signal them? <b>Usually not.</b></p>
+    <p class="lede">A trigger is the word or phrase that tells you an event happened, like “fired” or “kidnapped”. Labeling them by hand is slow and expensive. This is the first study of whether they help when the input is a whole document.</p>
+    <p class="authors"><span>Shaden Shaar*</span>, <span>Wayne Chen*</span>, <span>Maitreyi Chatterjee</span>, <span>Barry Wang</span>, <span>Wenting Zhao</span>, <span>Claire Cardie</span></p>
+    <p class="aff">Cornell University. *Equal contribution.</p>
+    <div class="links">
+      <a href="https://aclanthology.org/2025.tacl-1.71/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8"/></svg>Paper</a>
+      <a href="https://github.com/WayneChen2021/Triggers-Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/></svg>Dataset</a>
+      <a href="#talk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/></svg>Talk</a>
+      <a href="#cite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg>BibTeX</a>
+    </div>
+  </div>
+  <div class="strip" aria-hidden="true"><div class="run" id="strip"></div></div>
+</header>
+
+<div class="stats"><div class="wrap">
+  <div><b>3</b><span>datasets</span></div>
+  <div><b>10,926</b><span>documents</span></div>
+  <div><b>6</b><span>models, 4 trained and 2 prompted</span></div>
+  <div><b>4</b><span>kinds of trigger, plus none</span></div>
+  <div><b>9</b><span>annotators for new MUC triggers</span></div>
+</div></div>
+
+<main>
+<section id="example"><div class="wrap">
+  <h2>One report, two events, no agreed trigger</h2>
+  <p class="sub">The task is to read the report and fill in a form for each event. Switch the event, then switch who picked its trigger, and watch the trigger move while the form stays the same.</p>
+  <div class="reader" id="reader">
+    <div class="bar">
+      <fieldset><legend>Event</legend>
+        <label><input type="radio" name="event" value="attack" checked autocomplete="off"><span>Attack</span></label>
+        <label><input type="radio" name="event" value="kidnapping" autocomplete="off"><span>Kidnapping</span></label>
+      </fieldset>
+      <fieldset><legend>Trigger from</legend>
+        <label style="--c:var(--s-human);--t:#fff"><input type="radio" name="source" value="human" checked autocomplete="off"><span>Human</span></label>
+        <label style="--c:#7a63f0;--t:#fff"><input type="radio" name="source" value="llm" autocomplete="off"><span>LLM</span></label>
+        <label style="--c:#0b7fa0;--t:#fff"><input type="radio" name="source" value="keyword" autocomplete="off"><span>Keyword</span></label>
+        <label style="--c:#b85f00;--t:#fff"><input type="radio" name="source" value="random" autocomplete="off"><span>Random</span></label>
+      </fieldset>
+    </div>
+    <div class="doc" id="doc"></div>
+    <div class="form" id="form" aria-live="polite"></div>
+  </div>
+  <p class="note">Shortened from document TST2-MUC4-0013 in MUC, as in Figure 1 of the paper.</p>
+</div></section>
+
+<section id="answer" class="answers"><div class="wrap">
+  <h2>It depends on how crowded the document is</h2>
+  <p class="sub">With one or two events in a document, the best system used no triggers. With many events packed close together, triggers picked by people gave a clear lead.</p>
+  <ul class="legend" id="legend"></ul>
+  <div class="sets" id="sets"></div>
+  <p class="note">Bars show F1, from 0 to 100, for the best trained system with each kind of trigger (Table 2). The dots are a drawing of the average training document, not a real one: each colored group is one event and its details.</p>
+</div></section>
+
+<section id="models"><div class="wrap">
+  <h2>Two ways to extract an event</h2>
+  <p class="sub">We ran the models both ways where we could. For the same model, one pass usually did about as well as two steps, and it is faster to train and run.</p>
+  <div class="ways">
+    <div class="way" style="--c:var(--orange)"><div><h3>Pipeline</h3><p>TANL, DEGREE, TANL + GENIE</p></div>
+      <ol class="flow"><li><b>Document</b></li><li class="do"><b>Find the trigger</b>and the type of event</li><li class="do"><b>Fill in the form</b>using that trigger</li></ol></div>
+    <div class="way one" style="--c:#0b7088"><div><h3>End to end</h3><p>TANL, DEGREE, GTT</p></div>
+      <ol class="flow"><li><b>Document</b></li><li class="do"><b>Do it all in one pass</b>with or without a trigger</li></ol></div>
+  </div>
+</div></section>
+
+<section id="lessons" style="padding-top:0"><div class="wrap">
+  <h2>If you are building one of these</h2>
+  <div class="lessons">
+    <div class="lesson"><h3>Prompting an LLM? Put triggers in the examples.</h3><p>On WikiEvents, GPT-4o went from 33.9 to 38.9 F1 with keyword triggers. Even random ones took it to 35.9. The best trained model still won on every dataset.</p></div>
+    <div class="lesson"><h3>Cheap triggers are often good enough.</h3><p>On MUC, the best system scored 56.7 F1 with triggers from an LLM and 56.6 with triggers from people.</p></div>
+    <div class="lesson"><h3>Tell the model what the event looks like.</h3><p>With random triggers on MUC, the TANL pipeline fell to 11.6 F1. Adding a written template of the event brought it back up to 32.2.</p></div>
+  </div>
+</div></section>
+
+<section id="results" class="results"><div class="wrap">
+  <h2>Every result</h2>
+  <p class="sub">Pick a dataset. Darker means a higher score, and the yellow outline marks the best.</p>
+  <fieldset class="tabs" id="tabs"><legend style="color:var(--sec)">Dataset</legend>
+    <label><input type="radio" name="set" value="0" checked autocomplete="off"><span>MUC</span></label>
+    <label><input type="radio" name="set" value="1" autocomplete="off"><span>WikiEvents</span></label>
+    <label><input type="radio" name="set" value="2" autocomplete="off"><span>CMNEE</span></label>
+  </fieldset>
+  <div class="scroll" tabindex="0" role="region" aria-label="Results table"><table>
+    <caption>Micro F1 averaged over five samples of the test set (Table 2). A dash means the combination was not run.</caption>
+    <thead><tr><th scope="col">Model</th><th scope="col">None</th><th scope="col">Human</th><th scope="col">LLM</th><th scope="col">Keyword</th><th scope="col">Random</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+</div></section>
+
+<section id="talk"><div class="wrap">
+  <h2>Watch the talk</h2>
+  <p class="sub">12 minutes, recorded for EMNLP 2025.</p>
+  <video controls preload="none" poster="talk.jpg" src="https://aclanthology.org/2025.tacl-1.71.mp4" aria-label="Talk: Are Triggers Needed for Document-Level Event Extraction?"></video>
+</div></section>
+
+<section id="data" style="padding-top:0"><div class="wrap">
+  <h2>Use the triggers</h2>
+  <p class="sub">We released the trigger annotations for all three datasets, along with our scorer.</p>
+  <div class="data">
+    <div><h3>MUC</h3><p>1,700 news reports about attacks in Latin America. It had no human trigger labels, so we hired nine annotators to add them.</p></div>
+    <div><h3>WikiEvents</h3><p>246 Wikipedia articles with 33 types of event.</p></div>
+    <div><h3>CMNEE</h3><p>8,980 Chinese military news reports with eight types of event, translated into English.</p></div>
+  </div>
+  <a class="btn" href="https://github.com/WayneChen2021/Triggers-Data">Get the data on GitHub</a>
+</div></section>
+</main>
+
+<section id="cite" class="cite"><div class="wrap">
+  <h2>Cite the paper</h2>
+  <pre id="bib" tabindex="0">@article{shaar-etal-2025-triggers,
+  title     = "Are Triggers Needed for Document-Level Event Extraction?",
+  author    = "Shaar, Shaden and Chen, Wayne and Chatterjee, Maitreyi and
+               Wang, Barry and Zhao, Wenting and Cardie, Claire",
+  journal   = "Transactions of the Association for Computational Linguistics",
+  volume    = "13",
+  year      = "2025",
+  publisher = "MIT Press",
+  url       = "https://aclanthology.org/2025.tacl-1.71/",
+  doi       = "10.1162/tacl.a.51",
+  pages     = "1560--1577"
+}</pre>
+  <button class="btn" id="copy" type="button">Copy BibTeX</button>
+</div></section>
+<footer><div class="wrap">More projects by <a href="https://sshaar.github.io/">Shaden Shaar</a>: <a href="https://sshaar.github.io/LFVideoQA/">LF-VideoQA</a> and <a href="https://sshaar.github.io/MovieRecapsQA/">MovieRecapsQA</a>.</div></footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const COLORS = { pink:'#ce1873', violet:'#7a63f0', blue:'#19b5d3', orange:'#ff8a1f', yellow:'#ffc42e' };
+
+/* ---- dotted documents ---- */
+// runs: [start, length, color, gap]; gap spreads the dots of one event apart.
+function dots(cols, rows, runs, bg, base, r = 4.2, step = 13) {
+  const fill = new Map();
+  for (const [at, n, color, gap = 1] of runs) for (let i = 0; i < n; i++) fill.set(at + i * gap, color);
+  let s = `<rect width="${cols*step+14}" height="${rows*step+14}" fill="${bg}"/>`;
+  for (let i = 0; i < cols * rows; i++) {
+    const c = fill.get(i);
+    s += `<circle cx="${(i%cols)*step+13.5}" cy="${Math.floor(i/cols)*step+13.5}" r="${c ? r+1 : r}" fill="${c || base}"/>`;
+  }
+  return `<svg viewBox="0 0 ${cols*step+14} ${rows*step+14}">${s}</svg>`;
+}
+const {pink,violet,blue,orange,yellow} = COLORS;
+const sheets = [
+  [[19,4,pink],[41,6,blue],[70,3,orange]], [[4,5,orange],[34,3,pink],[52,7,violet]],
+  [[23,8,blue],[66,4,pink],[80,5,yellow]], [[2,3,pink],[29,5,yellow],[58,6,orange]],
+  [[17,6,violet],[44,3,pink],[72,6,blue]], [[8,4,yellow],[36,7,orange],[63,3,pink]],
+  [[21,3,pink],[48,5,violet],[77,6,yellow]], [[5,6,blue],[31,4,orange],[68,3,pink]],
+];
+const strip = sheets.map((runs) => dots(16, 6, runs, '#fff', '#dccfe2')).join('');
+$('strip').innerHTML = strip + strip;
+
+/* ---- the example ---- */
+// [text, role per event, triggers]. Roles and triggers follow Figure 1.
+const both = (r) => ({ attack: r, kidnapping: r }), att = (r) => ({ attack: r });
+const DOC = [
+  [['Quito, 30 Apr 90 (Radio Quito) '],['[…]',null,null,1],[' This afternoon, on the '],['Bermeja River',null,'attack random'],[', Sucumbios Province, in '],['[…]',null,null,1],[', a '],['small Ecuadoran flagship working with the Imanco Mining Company',att('target')],[', was '],['intercepted',null,'kidnapping keyword'],[' by a Colombian vessel which '],
+   [[['fired',null,'attack llm'],[' '],['automatic weapons',att('weapon')]],null,'attack human'],['.']],
+  [['The following people were aboard the Ecuadoran flagship: U.S. citizen '],['Scott Heyndal',both('victim')],[', Ecuadorans '],['Luis Antonio Meneses Benavides',att('victim')],[' and '],['Edwin Rodrigo Teneda Parreno',both('victim')],[', and Colombian pilot '],['Julio Torres',att('victim')],['. Mr. Torres was '],['killed',null,'attack keyword'],[' and Mr. Meneses was wounded.']],
+  [[[['The attackers, who wore '],['field uniforms',null,'kidnapping random'],[' of the Colombian military']],both('perp')],[', boarded the Ecuadoran vessel, and '],['[…]',null,null,1],['. The attackers returned to Colombia '],['taking Heyndal and Teneda with them',null,'kidnapping human'],['. They crossed the border and sailed upriver '],['[…]',null,null,1],['. The attackers spent the evening at '],['[…]',null,null,1],[' and '],['forced',null,'kidnapping llm'],[' Mr. Heyndal to write '],['[…]',null,null,1],['.']],
+];
+const FORMS = {
+  attack: [['Perpetrator','perp',['The attackers, who wore field uniforms of the Colombian military']],['Target','target',['small Ecuadoran flagship']],['Victims','victim',['Scott Heyndal','Luis Antonio Meneses Benavides','Edwin Rodrigo Teneda Parreno','Julio Torres']],['Weapon','weapon',['automatic weapons']]],
+  kidnapping: [['Perpetrator','perp',['The attackers, who wore field uniforms of the Colombian military']],['Target','target',[]],['Victims','victim',['Scott Heyndal','Edwin Rodrigo Teneda Parreno']],['Weapon','weapon',[]]],
+};
+const TRIG = { human:'#ce1873', llm:'#5b3fe0', keyword:'#0b7fa0', random:'#b85f00' };
+function draw() {
+  const ev = document.querySelector('[name=event]:checked').value, src = document.querySelector('[name=source]:checked').value;
+  const seg = ([t, role, trig, gap]) => {
+    let h = Array.isArray(t) ? t.map(seg).join('') : t;
+    if (gap) return `<i>${h}</i>`;
+    if (role && role[ev]) h = `<span class="arg r-${role[ev]}">${h}</span>`;
+    if (trig === `${ev} ${src}`) h = `<mark class="trig" style="--c:${TRIG[src]}">${h}</mark>`;
+    return h;
+  };
+  $('doc').innerHTML = DOC.map((p) => `<p>${p.map(seg).join('')}</p>`).join('');
+  $('form').innerHTML = `<h3>${ev === 'attack' ? 'Attack' : 'Kidnapping'}</h3><dl>` + FORMS[ev].map(([name, role, v]) =>
+    `<dt>${name}</dt>` + (v.length ? v.map((x) => `<dd><span class="arg r-${role}">${x}</span></dd>`).join('') : '<dd class="nil">None</dd>')).join('') + '</dl>';
+}
+$('reader').addEventListener('change', draw); draw();
+
+/* ---- results: Table 2, [none, human, llm, keyword, random] per dataset ---- */
+const _ = null;
+const RESULTS = [
+  ['GPT-4o mini','prompted',[43.4,43.8,41.6,42.9,41.2],[32.5,36.4,36.8,36.1,36.9],[56.5,56.4,58.0,58.2,53.3]],
+  ['GPT-4o','prompted',[39.1,40.5,41.4,42.0,40.2],[33.9,37.9,38.3,38.9,35.9],[63.5,66.7,65.9,65.9,53.3]],
+  ['TANL','pipeline',[_,46.0,30.5,52.5,11.6],[_,47.1,20.7,30.6,5.9],[_,59.6,54.3,64.0,22.3]],
+  ['DEGREE','pipeline',[_,52.4,56.7,53.2,53.8],[_,35.7,33.5,24.1,25.5],[_,72.3,71.5,53.2,58.9]],
+  ['TANL + GENIE','pipeline',[_,46.4,49.0,47.0,32.2],[_,38.2,38.8,31.6,12.0],[_,59.9,55.8,62.8,48.7]],
+  ['TANL','end to end',[55.9,53.0,50.7,49.5,47.3],[36.1,33.7,26.7,29.2,34.3],[43.8,41.0,44.0,44.3,39.4]],
+  ['DEGREE','end to end',[59.7,56.6,55.7,52.3,51.4],[24.8,33.9,31.3,27.3,27.0],[78.9,78.2,70.3,60.1,59.5]],
+  ['GTT','end to end',[45.4,42.9,43.9,45.5,30.4],[_,_,_,_,_],[31.8,32.6,33.2,32.4,31.0]],
+];
+const mix = (a, b, t) => a.map((x, i) => Math.round(x + (b[i] - x) * t));
+const heat = (t) => t < .7 ? mix([255,236,245], [226,42,134], t / .7) : mix([226,42,134], [140,10,76], (t - .7) / .3);
+const lum = (c) => c.map((v) => ((v /= 255) <= .04 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [.2126,.7152,.0722][i], 0);
+const inkOn = (c) => (1.05 / (lum(c) + .05) > (lum(c) + .05) / .0596 ? '#fff' : '#22102b'); // whichever contrasts more
+function table() {
+  const s = +document.querySelector('[name=set]:checked').value + 2;
+  const all = RESULTS.flatMap((r) => r[s]).filter((v) => v !== _), max = Math.max(...all);
+  $('rows').innerHTML = RESULTS.map((r) => `<tr><th scope="row">${r[0]}<small>${r[1]}</small></th>` + r[s].map((v) => {
+    if (v === _) return '<td class="nil">–</td>';
+    const c = heat(v / 80); // one scale for all three datasets
+    return `<td class="${v === max ? 'top' : ''}" style="background:rgb(${c});color:${inkOn(c)}">${v.toFixed(1)}</td>`;
+  }).join('') + '</tr>').join('');
+}
+$('tabs').addEventListener('change', table); table();
+
+/* ---- dataset cards, computed from the same table ---- */
+const SRC = [['None','--s-none'],['Human','--s-human'],['LLM','--s-llm'],['Keyword','--s-keyword'],['Random','--s-random']];
+$('legend').innerHTML = SRC.map(([n, c]) => `<li style="--c:var(${c})">${n === 'None' ? 'No triggers' : n}</li>`).join('');
+const many = [pink, violet, blue, orange];
+const SETS = [
+  ['MUC','Skip triggers','About 0.9 events per document, with the details scattered 34 tokens apart.', [[25,4,pink,17]]],
+  ['CMNEE','Skip triggers','About 1 event per document, with the details 9 tokens apart.', [[38,4,pink,3]]],
+  ['WikiEvents','Use human triggers','About 16 events per document, with the details only 2 tokens apart.', Array.from({length:16}, (_, i) => [1 + i * 7, 2, many[i % 4]])],
+];
+const trained = RESULTS.filter((r) => r[1] !== 'prompted');
+$('sets').innerHTML = SETS.map(([name, verdict, why, runs]) => {
+  const col = { MUC: 2, WikiEvents: 3, CMNEE: 4 }[name];
+  const best = SRC.map((_, i) => Math.max(...trained.map((r) => r[col][i] ?? 0))), top = Math.max(...best);
+  return `<article class="set ${name === 'WikiEvents' ? 'yes' : ''}"><header><p>${name}</p><h3>${verdict}</h3></header><div class="body">
+    <div aria-hidden="true">${dots(19, 6, runs, '#fff', '#e6dcea')}</div><p class="why">${why}</p>` +
+    best.map((v, i) => `<div class="row ${v === top ? 'best' : ''}"><span>${SRC[i][0]}</span><span><span class="b" style="display:block;width:${v}%;--c:var(${SRC[i][1]})"></span></span><span class="n">${v.toFixed(1)}</span></div>`).join('') + '</div></article>';
+}).join('');
+
+/* ---- copy ---- */
+$('copy').addEventListener('click', async () => {
+  const b = $('copy');
+  try { await navigator.clipboard.writeText($('bib').textContent); b.textContent = 'Copied'; }
+  catch { getSelection().selectAllChildren($('bib')); b.textContent = 'Press Cmd or Ctrl+C'; }
+  setTimeout(() => (b.textContent = 'Copy BibTeX'), 2500);
+});
+</script>
+</body>
+</html>
